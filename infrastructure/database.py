@@ -24,7 +24,11 @@ def create_session_factory(database_url: str | None = None) -> sessionmaker:
             Path(parsed_url.database).parent.mkdir(parents=True, exist_ok=True)
 
     config = Config(str(Path(__file__).resolve().parent / "alembic.ini"))
-    config.attributes["database_url"] = url
+    migration_database_url = (
+    os.environ.get("DATABASE_URL_UNPOOLED") or url
+)
+
+    config.attributes["database_url"] = migration_database_url
     command.upgrade(config, "head")
 
     engine = create_engine(url, connect_args=connect_args, pool_pre_ping=True)
